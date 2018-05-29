@@ -35,6 +35,7 @@ import com.android.packageinstaller.R;
 import com.android.packageinstaller.permission.ui.ButtonBarLayout;
 import com.android.packageinstaller.permission.ui.GrantPermissionsViewHandler;
 import com.android.packageinstaller.permission.ui.ManualLayoutFrame;
+import com.android.packageinstaller.permission.model.AppPermissionGroup;
 
 public final class GrantPermissionsViewHandlerImpl
         implements GrantPermissionsViewHandler, OnClickListener {
@@ -117,7 +118,11 @@ public final class GrantPermissionsViewHandlerImpl
         mGroupIndex = groupIndex;
         mGroupIcon = icon;
         mGroupMessage = message;
-        mShowDonNotAsk = showDonNotAsk;
+        if (AppPermissionGroup.isStrictOpEnable()) {
+            mShowDonNotAsk = false;
+        } else {
+            mShowDonNotAsk = showDonNotAsk;
+        }
         mDoNotAskChecked = false;
         // If this is a second (or later) permission and the views exist, then animate.
         if (mIconView != null) {
@@ -329,7 +334,8 @@ public final class GrantPermissionsViewHandlerImpl
             case R.id.permission_allow_button:
                 if (mResultListener != null) {
                     view.clearAccessibilityFocus();
-                    mResultListener.onPermissionGrantResult(mGroupName, true, false);
+                    mResultListener.onPermissionGrantResult(
+                            mGroupName, true, false);
                 }
                 break;
             case R.id.permission_deny_button:
@@ -337,7 +343,7 @@ public final class GrantPermissionsViewHandlerImpl
                 if (mResultListener != null) {
                     view.clearAccessibilityFocus();
                     mResultListener.onPermissionGrantResult(mGroupName, false,
-                            mShowDonNotAsk && mDoNotAskCheckbox.isChecked());
+                            AppPermissionGroup.isStrictOpEnable()? false: mShowDonNotAsk && mDoNotAskCheckbox.isChecked());
                 }
                 break;
             case R.id.do_not_ask_checkbox:
